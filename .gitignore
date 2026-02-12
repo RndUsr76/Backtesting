@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Data and Results
+data/*.csv
+!data/sample.csv
+results/
+config/gui_state.json
+
+# IDE
+.vscode/
+.idea/
+*.swp

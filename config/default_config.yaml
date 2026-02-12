@@ -1,0 +1,22 @@
+costs:
+  commission_per_side: 0.01
+  slippage: 0.01
+  spread: 0.02
+data_path: data
+datetime_col: Datetime
+entry_mode: next_open
+sl_tp_ambiguity: worst_case
+strategy:
+  atr_length: 14
+  pattern_name: CDLMORNINGSTAR
+  sl_type: atr
+  sl_value: 1.5
+  tp_type: atr
+  tp_value: 3.0
+  trailing_stop_value: 1.0
+  trailing_stop_type: atr
+  ts_trigger_value: 1.0
+  ts_trigger_type: atr
+  risk_percent: 1.0
+  trigger_rule: positive
+initial_capital: 100000.0
