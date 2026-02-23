@@ -1,3 +1,0 @@
-strategy.sl_value: [1.0, 2.0]
-strategy.tp_value: [3.0, 5.0]
-strategy.atr_length: [10, 20]

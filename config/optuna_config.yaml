@@ -1,0 +1,22 @@
+constraints:
+  max_drawdown_pct: 25
+  min_trades_per_day: 0.5
+n_trials_stage_a: 20
+n_trials_stage_b: 10
+search_space:
+  atr_length:
+  - 7
+  - 21
+  entry_mode:
+  - next_open
+  sl_value:
+  - 0.5
+  - 5
+  trailing_stop_value:
+  - 0.2
+  - 3
+  ts_trigger_value:
+  - 0.2
+  - 3
+top_k_patterns: 10
+train_split: 0.7

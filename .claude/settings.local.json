@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python gui_app.py:*)",
+      "Bash(dir:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python:*)",
+      "Bash(del \"d:\\\\OneDrive\\\\Apps\\\\Backtesting\\\\nul\")",
+      "Bash(timeout:*)",
+      "Bash(curl:*)",
+      "Bash(ping:*)",
+      "Bash(pip install:*)",
+      "Bash(git -C:*)"
+    ]
+  }
+}

@@ -105,3 +105,26 @@ def test_engine_ambiguity_sl_first():
     assert len(trades) == 1
     assert trades[0].exit_reason == "SL"
     assert trades[0].exit_price == 95.0
+
+def test_engine_no_take_profit_option():
+    # TP disabled: even if price rallies strongly, trade should not exit on TP.
+    prices = [100.0, 120.0]
+    df = create_bars(prices)
+    df.loc[1, 'High'] = 130.0
+
+    signals = np.array([True, False])
+
+    config = BacktestConfig(
+        data_path="", entry_mode=EntryMode.CLOSE,
+        strategy=StrategyConfig(
+            pattern_name="", trigger_rule=TriggerRule.POSITIVE,
+            sl_value=5.0, tp_type="none", tp_value=None
+        )
+    )
+
+    tester = Backtester(config)
+    trades = tester.run(df, signals)
+
+    assert len(trades) == 1
+    assert trades[0].exit_reason == "END_OF_DATA"
+    assert trades[0].initial_tp is None

@@ -15,20 +15,11 @@
         <div class="sidebar-header">
             <h1><i class="fas fa-chart-line"></i> ANTIGRAVITY</h1>
         </div>
-        <div class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
-            <i class="fas fa-th-large"></i> Dashboard
+        <div class="nav-item active" data-section="optimization" onclick="showSection('optimization')">
+            <i class="fas fa-atom"></i> Optimering
         </div>
-        <div class="nav-item" data-section="data" onclick="showSection('data')">
-            <i class="fas fa-database"></i> Data Management
-        </div>
-        <div class="nav-item" data-section="config" data-section="config" onclick="showSection('config')">
-            <i class="fas fa-sliders-h"></i> Configuration
-        </div>
-        <div class="nav-item" data-section="log" onclick="showSection('log')">
-            <i class="fas fa-list-ul"></i> Backtest Log
-        </div>
-        <div class="nav-item" data-section="results" onclick="showSection('results')">
-            <i class="fas fa-poll"></i> Results
+        <div class="nav-item" data-section="backtest" onclick="showSection('backtest')">
+            <i class="fas fa-play-circle"></i> Backtest
         </div>
     </div>
 
@@ -41,123 +32,132 @@
         </div>
 
         <div class="content-area">
-            <!-- Dashboard -->
-            <section id="dashboard-section">
-                <h2 class="title">Research Dashboard</h2>
+            <section id="optimization-section" class="main-view">
+                <h2 class="title">Optimering</h2>
+
                 <div class="card">
-                    <h3>Quick Actions</h3>
-                    <div style="display: flex; gap: 15px; margin-top: 15px;">
+                    <h3>Steg 1: Välj data</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">Aktiv fil: <strong id="mode-opt-file">Ingen fil vald</strong></p>
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="openDataSetupModal()">
+                            <i class="fas fa-database"></i> Välj/Upload data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Steg 2: Generell setup</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">Öppna strategiinställningarna (samma layout som tidigare).</p>
+                    <button class="btn btn-secondary" style="margin-top: 12px;" onclick="openGeneralSetupModal()">
+                        <i class="fas fa-sliders-h"></i> Öppna Generell setup
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Steg 3: Optuna config</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">Öppna Optuna-inställningarna (samma layout som tidigare).</p>
+                    <button class="btn btn-secondary" style="margin-top: 12px;" onclick="openOptunaSetupModal()">
+                        <i class="fas fa-cogs"></i> Öppna Optuna config
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Steg 4: Kör optimering</h3>
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="runTask('optuna_optimize')">
+                        <i class="fas fa-atom"></i> Starta Optimering
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Resultat</h3>
+                    <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-primary);">
+                        Du kan alltid välja tidigare körningar här och analysera resultat utan att starta en ny körning.
+                    </p>
+                    <div style="display:flex; gap:10px; margin-top:12px; align-items:center; flex-wrap:wrap;">
+                        <select id="optuna-run-select" style="min-width: 360px;" onchange="onOptunaRunSelected()"></select>
+                        <button class="btn btn-secondary" onclick="loadOptunaRunHistory()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div id="optuna-results-container" class="hidden" style="margin-bottom: 20px;"></div>
+            </section>
+
+            <section id="backtest-section" class="main-view hidden">
+                <h2 class="title">Backtest</h2>
+
+                <div class="card">
+                    <h3>Steg 1: Välj data</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">Aktiv fil: <strong id="mode-back-file">Ingen fil vald</strong></p>
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="openDataSetupModal()">
+                            <i class="fas fa-database"></i> Välj/Upload data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Steg 2: Generell setup</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">Öppna strategiinställningarna (samma layout som tidigare).</p>
+                    <button class="btn btn-secondary" style="margin-top: 12px;" onclick="openGeneralSetupModal()">
+                        <i class="fas fa-sliders-h"></i> Öppna Generell setup
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Steg 3: Kör backtest</h3>
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
                         <button class="btn btn-primary" onclick="runTask('backtest')">
-                            <i class="fas fa-play"></i> Run Backtest
+                            <i class="fas fa-play"></i> Starta Backtest
                         </button>
-                        <button class="btn btn-secondary" onclick="runTask('optimize')">
-                            <i class="fas fa-vial"></i> Optimize
-                        </button>
-                        <button class="btn btn-secondary" onclick="runTask('walk_forward')">
-                            <i class="fas fa-walking"></i> Walk-Forward
+                        <button class="btn btn-secondary" onclick="loadResultsPage(); loadTrades();">
+                            <i class="fas fa-sync"></i> Ladda senaste resultat
                         </button>
                     </div>
                 </div>
 
-                <div id="latest-summary" class="dashboard-grid">
-                    <!-- Metrics will be injected here -->
-                </div>
-            </section>
-
-            <!-- Data Management -->
-            <section id="data-section" class="hidden">
-                <h2 class="title">Data Management</h2>
-                <div class="card">
-                    <h3>Upload CSV</h3>
-                    <p style="margin-bottom: 15px; font-size: 0.9rem;">Upload OHLCV data according to schema: Datetime, Open, High, Low, Close, Volume</p>
-                    <input type="file" id="csv-upload" accept=".csv" style="display: none;" onchange="uploadFile()">
-                    <button class="btn btn-primary" onclick="document.getElementById('csv-upload').click()">
-                        <i class="fas fa-upload"></i> Select & Upload File
-                    </button>
-                </div>
-                <div id="file-analysis">
-                    <!-- Analysis details will be injected here -->
-                </div>
-                <div class="card">
-                    <h3>Available Files</h3>
-                    <div id="file-list">
-                        <!-- File list will be injected here -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- Configuration -->
-            <section id="config-section" class="hidden">
-                <h2 class="title">Strategy Configuration</h2>
-                <div class="card">
-                    <div id="config-editor">
-                        <!-- Config fields will be injected here -->
-                    </div>
-                    <button class="btn btn-primary" style="margin-top: 20px;" onclick="saveConfig()">
-                        <i class="fas fa-save"></i> Save Configuration
-                    </button>
-                </div>
-            </section>
-
-            <!-- Backtest Log -->
-            <section id="log-section" class="hidden">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 class="title" style="margin-bottom: 0;">Trade Log</h2>
-                    <button class="btn btn-secondary" onclick="loadTrades()">
-                        <i class="fas fa-sync"></i> Refresh Log
-                    </button>
-                </div>
-                <div class="card">
-                    <p style="margin-bottom: 10px; font-size: 0.9rem;">Click on a trade to view details and chart.</p>
-                    <div id="log-table-container">
-                        <table id="log-table">
-                            <thead>
-                                <tr>
-                                    <th>Entry Time</th>
-                                    <th>Entry Price</th>
-                                    <th>Exit Time</th>
-                                    <th>Exit Price</th>
-                                    <th>Reason</th>
-                                    <th>P&L</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Trades will be injected here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Results -->
-            <section id="results-section" class="hidden">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 class="title" style="margin-bottom: 0;">Performance Analysis</h2>
-                    <button class="btn btn-secondary" onclick="loadResultsPage()">
-                        <i class="fas fa-sync"></i> Refresh Results
-                    </button>
-                </div>
-                
                 <div class="card" style="margin-bottom: 20px;">
                     <h3>Equity Curve</h3>
                     <div id="equity-chart" style="height: 400px; background-color: var(--bg-deep); border-radius: 8px; margin-top: 15px;"></div>
                 </div>
 
-                <div id="results-summary-container" class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
-                    <!-- General metrics summary -->
-                </div>
+                <div id="results-summary-container" class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"></div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
                     <div class="card">
                         <h3>Long Positions</h3>
-                        <table class="metrics-table" id="long-metrics-table">
-                            <!-- Long metrics -->
-                        </table>
+                        <table class="metrics-table" id="long-metrics-table"></table>
                     </div>
                     <div class="card">
                         <h3>Short Positions</h3>
-                        <table class="metrics-table" id="short-metrics-table">
-                            <!-- Short metrics -->
+                        <table class="metrics-table" id="short-metrics-table"></table>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin-bottom: 0;">Trade Log</h3>
+                        <button class="btn btn-secondary" onclick="loadTrades()">
+                            <i class="fas fa-sync"></i> Refresh Log
+                        </button>
+                    </div>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem;">Click on a trade to view details and chart.</p>
+                    <div id="log-table-container">
+                        <table id="log-table">
+                            <thead>
+                                <tr>
+                                    <th>Side</th>
+                                    <th>Entry Time</th>
+                                    <th>Entry Price</th>
+                                    <th>Exit Time</th>
+                                    <th>Exit Price</th>
+                                    <th>Reason</th>
+                                    <th>P&amp;L</th>
+                                    <th>P&amp;L %</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
                         </table>
                     </div>
                 </div>
@@ -165,33 +165,171 @@
         </div>
     </div>
 
-    <!-- Trade Modal -->
+    <div id="data-setup-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 960px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-database"></i> Data Setup</h3>
+                <span class="close-modal" onclick="closeDataSetupModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <h3>Upload CSV</h3>
+                    <p style="margin-bottom: 15px; font-size: 0.9rem;">Upload OHLCV data according to schema: Datetime, Open, High, Low, Close, Volume</p>
+                    <input type="file" id="csv-upload" accept=".csv" style="display: none;" onchange="uploadFile()">
+                    <button class="btn btn-primary" onclick="document.getElementById('csv-upload').click()">
+                        <i class="fas fa-upload"></i> Select &amp; Upload File
+                    </button>
+                </div>
+                <div id="file-analysis"></div>
+                <div class="card">
+                    <h3>Available Files</h3>
+                    <div id="file-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="general-setup-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 1100px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-sliders-h"></i> Generell setup</h3>
+                <span class="close-modal" onclick="closeGeneralSetupModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <h3><i class="fas fa-crosshairs"></i> Entry Signal</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Candlestick Pattern</label><select id="cfg-pattern-name"></select></div>
+                        <div class="form-group"><label>Trigger Rule</label><select id="cfg-trigger-rule"></select></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-filter"></i> Supporting Indicators</h3>
+                        <button class="btn btn-secondary" onclick="addIndicatorRow()" style="padding: 6px 14px; font-size: 0.85rem;">
+                            <i class="fas fa-plus"></i> Add Indicator
+                        </button>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-primary); margin-top: 8px;">All conditions are ANDed with the entry signal. Leave empty for pattern-only strategy.</p>
+                    <div id="indicator-rows-container" style="margin-top: 15px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-shield-alt"></i> Risk Management</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Initial Capital</label><div class="input-with-unit"><input type="number" id="cfg-initial-capital" step="1000"><span class="unit-label">USD</span></div></div>
+                        <div class="form-group"><label>Risk per Trade</label><div class="input-with-unit"><input type="number" id="cfg-risk-percent" step="0.1" min="0.1" max="100"><span class="unit-label">%</span></div></div>
+                        <div class="form-group"><label>Entry Mode</label><select id="cfg-entry-mode"></select></div>
+                        <div class="form-group"><label>SL/TP Ambiguity</label><select id="cfg-sl-tp-ambiguity"></select></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-bullseye"></i> Stop Loss &amp; Take Profit</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>SL Type</label><select id="cfg-sl-type"></select></div>
+                        <div class="form-group"><label>SL Value</label><div class="input-with-unit"><input type="number" id="cfg-sl-value" step="0.1"><span class="unit-label" id="cfg-sl-unit">ATR</span></div></div>
+                        <div class="form-group"><label>TP Type</label><select id="cfg-tp-type"></select></div>
+                        <div class="form-group"><label>TP Value</label><div class="input-with-unit"><input type="number" id="cfg-tp-value" step="0.1"><span class="unit-label" id="cfg-tp-unit">ATR</span></div></div>
+                        <div class="form-group"><label>Time Stop</label><div class="input-with-unit"><input type="number" id="cfg-time-stop-bars" min="0" step="1"><span class="unit-label">bars (0 = off)</span></div></div>
+                        <div class="form-group"><label>ATR Period</label><div class="input-with-unit"><input type="number" id="cfg-atr-length" min="1" step="1"><span class="unit-label">bars</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-route"></i> Trailing Stop</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-primary); margin-bottom: 10px;">Set value to 0 to disable.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>TS Type</label><select id="cfg-trailing-stop-type"></select></div>
+                        <div class="form-group"><label>TS Distance from Peak</label><div class="input-with-unit"><input type="number" id="cfg-trailing-stop-value" step="0.1" min="0"><span class="unit-label" id="cfg-ts-unit">ATR</span></div></div>
+                        <div class="form-group"><label>Trigger Type</label><select id="cfg-ts-trigger-type"></select></div>
+                        <div class="form-group"><label>Trigger Distance from Entry</label><div class="input-with-unit"><input type="number" id="cfg-ts-trigger-value" step="0.1" min="0"><span class="unit-label" id="cfg-ts-trigger-unit">ATR</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-coins"></i> Transaction Costs</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Spread</label><div class="input-with-unit"><input type="number" id="cfg-spread" step="0.001" min="0"><span class="unit-label">points</span></div></div>
+                        <div class="form-group"><label>Slippage</label><div class="input-with-unit"><input type="number" id="cfg-slippage" step="0.001" min="0"><span class="unit-label">points</span></div></div>
+                        <div class="form-group"><label>Commission</label><div class="input-with-unit"><input type="number" id="cfg-commission" step="0.001" min="0"><span class="unit-label">USD/unit/side</span></div></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 10px;" onclick="saveConfig()"><i class="fas fa-save"></i> Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="optuna-setup-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 1100px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-cogs"></i> Optuna config</h3>
+                <span class="close-modal" onclick="closeOptunaSetupModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <h3><i class="fas fa-cogs"></i> Run Settings</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Train / Eval Split</label><div class="input-with-unit"><input type="number" id="opt-train-split" step="0.05" min="0.1" max="0.95"><span class="unit-label">ratio</span></div></div>
+                        <div class="form-group"><label>Top-K Patterns</label><div class="input-with-unit"><input type="number" id="opt-top-k" step="1" min="1"><span class="unit-label">patterns</span></div></div>
+                        <div class="form-group"><label>Stage A Trials</label><div class="input-with-unit"><input type="number" id="opt-trials-a" step="10" min="1"><span class="unit-label">trials</span></div></div>
+                        <div class="form-group"><label>Stage B Trials</label><div class="input-with-unit"><input type="number" id="opt-trials-b" step="10" min="1"><span class="unit-label">trials</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-filter"></i> Constraints</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-primary); margin-top: 5px;">Trials that violate these constraints are discarded.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Min Trades per Day</label><div class="input-with-unit"><input type="number" id="opt-min-trades-day" step="0.1" min="0"><span class="unit-label">trades/day</span></div></div>
+                        <div class="form-group"><label>Max Drawdown</label><div class="input-with-unit"><input type="number" id="opt-max-dd" step="0.5" min="0"><span class="unit-label">%</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-search"></i> Search Space</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-primary); margin-top: 5px;">Min/max ranges for parameter suggestions.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Entry Mode</label>
+                            <div style="display: flex; gap: 15px; margin-top: 5px;">
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer;"><input type="checkbox" id="opt-em-close" value="close"> close</label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer;"><input type="checkbox" id="opt-em-next-open" value="next_open"> next_open</label>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>SL Value <span style="font-weight:400; color:var(--text-primary); font-size:0.8rem;">(ATR multiples)</span></label><div style="display: flex; gap: 8px; align-items: center;"><input type="number" id="opt-sl-min" step="0.1" min="0" style="flex:1;" placeholder="min"><span style="color: var(--text-primary);">-</span><input type="number" id="opt-sl-max" step="0.1" min="0" style="flex:1;" placeholder="max"></div></div>
+                        <div class="form-group"><label>Trailing Stop Distance <span style="font-weight:400; color:var(--text-primary); font-size:0.8rem;">(ATR multiples)</span></label><div style="display: flex; gap: 8px; align-items: center;"><input type="number" id="opt-ts-min" step="0.1" min="0" style="flex:1;" placeholder="min"><span style="color: var(--text-primary);">-</span><input type="number" id="opt-ts-max" step="0.1" min="0" style="flex:1;" placeholder="max"></div></div>
+                        <div class="form-group"><label>TS Trigger Distance <span style="font-weight:400; color:var(--text-primary); font-size:0.8rem;">(ATR multiples)</span></label><div style="display: flex; gap: 8px; align-items: center;"><input type="number" id="opt-trig-min" step="0.1" min="0" style="flex:1;" placeholder="min"><span style="color: var(--text-primary);">-</span><input type="number" id="opt-trig-max" step="0.1" min="0" style="flex:1;" placeholder="max"></div></div>
+                        <div class="form-group"><label>ATR Length <span style="font-weight:400; color:var(--text-primary); font-size:0.8rem;">(bars)</span></label><div style="display: flex; gap: 8px; align-items: center;"><input type="number" id="opt-atr-min" step="1" min="1" style="flex:1;" placeholder="min"><span style="color: var(--text-primary);">-</span><input type="number" id="opt-atr-max" step="1" min="1" style="flex:1;" placeholder="max"></div></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 10px;" onclick="saveOptunaConfig()"><i class="fas fa-save"></i> Save Optuna Configuration</button>
+            </div>
+        </div>
+    </div>
+
     <div id="trade-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3><i class="fas fa-chart-line"></i> Trade Analysis</h3>
                 <div style="display: flex; gap: 15px; align-items: center;">
-                    <button class="btn btn-secondary" onclick="resetChartZoom()" style="padding: 5px 10px; font-size: 0.8rem;">
-                        <i class="fas fa-expand-arrows-alt"></i> Zoom All
-                    </button>
+                    <button class="btn btn-secondary" onclick="resetChartZoom()" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-expand-arrows-alt"></i> Zoom All</button>
                     <span class="close-modal" onclick="closeModal()">&times;</span>
                 </div>
             </div>
             <div class="modal-body">
                 <div id="trade-chart" style="height: 400px; margin-bottom: 20px; border: 1px solid var(--border); background-color: var(--bg-deep); border-radius: 8px;"></div>
                 <div class="dashboard-grid">
-                    <div class="metric-card">
-                        <div class="metric-label">Entry</div>
-                        <div id="modal-entry-info" style="font-size: 0.9rem; margin-top: 5px;"></div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">Exit</div>
-                        <div id="modal-exit-info" style="font-size: 0.9rem; margin-top: 5px;"></div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">Result</div>
-                        <div id="modal-result-info" style="font-size: 1.2rem; font-weight: bold; margin-top: 5px;"></div>
-                    </div>
+                    <div class="metric-card"><div class="metric-label">Entry</div><div id="modal-entry-info" style="font-size: 0.9rem; margin-top: 5px;"></div></div>
+                    <div class="metric-card"><div class="metric-label">Exit</div><div id="modal-exit-info" style="font-size: 0.9rem; margin-top: 5px;"></div></div>
+                    <div class="metric-card"><div class="metric-label">Result</div><div id="modal-result-info" style="font-size: 1.2rem; font-weight: bold; margin-top: 5px;"></div></div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-secondary" id="btn-position-details" onclick="togglePositionDetails()" style="width: 100%;"><i class="fas fa-list-ol"></i> Position Details</button>
+                    <div id="position-details-container" class="hidden" style="margin-top: 10px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;"></div>
                 </div>
             </div>
         </div>

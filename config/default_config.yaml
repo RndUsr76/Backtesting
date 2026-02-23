@@ -1,22 +1,26 @@
+commission_mode: per_unit
 costs:
   commission_per_side: 0.01
-  slippage: 0.01
+  slippage: 0
   spread: 0.02
-data_path: data
+data_path: data/DAX1M_Clean_250000.csv
 datetime_col: Datetime
 entry_mode: next_open
+initial_capital: 100000
 sl_tp_ambiguity: worst_case
 strategy:
-  atr_length: 14
-  pattern_name: CDLMORNINGSTAR
+  atr_length: 15
+  indicator_filters: []
+  integer_shares: true
+  pattern_name: CDLHIKKAKEMOD
+  risk_percent: 1
   sl_type: atr
-  sl_value: 1.5
-  tp_type: atr
-  tp_value: 3.0
-  trailing_stop_value: 1.0
+  sl_value: 0.8762495631713011
+  time_stop_bars: 0
+  tp_type: none
+  tp_value: null
   trailing_stop_type: atr
-  ts_trigger_value: 1.0
-  ts_trigger_type: atr
-  risk_percent: 1.0
+  trailing_stop_value: 1.404314757820573
   trigger_rule: positive
-initial_capital: 100000.0
+  ts_trigger_type: atr
+  ts_trigger_value: 0.9243922663475828

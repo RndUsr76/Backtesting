@@ -21,13 +21,25 @@ def run_backtest(config: BacktestConfig, data_path: str) -> tuple:
     pattern_values = fg.compute_pattern(config.strategy.pattern_name)
     atr = fg.compute_atr(config.strategy.atr_length)
 
-    # 3. Generate Signals
-    signals = SignalGenerator.generate_signals(pattern_values, config.strategy.trigger_rule)
-    print(f"  Signal generation: {np.sum(signals)} alerts found.")
+    # 3. Generate Signals (directional: long + short)
+    long_signals, short_signals = SignalGenerator.generate_directional_signals(
+        pattern_values, config.strategy.trigger_rule
+    )
+    print(f"  Signal generation: {np.sum(long_signals)} long, {np.sum(short_signals)} short alerts found.")
+
+    # 3b. Apply indicator filters (AND with both signal arrays)
+    for filt in config.strategy.indicator_filters:
+        indicator_output = fg.compute_indicator_flexible(filt.name, **filt.params)
+        condition_mask = FeatureGenerator.evaluate_condition(
+            indicator_output, fg.close, filt.condition, filt.threshold
+        )
+        long_signals = long_signals & condition_mask
+        short_signals = short_signals & condition_mask
+        print(f"  After {filt.name} filter ({filt.condition}): {np.sum(long_signals)} long, {np.sum(short_signals)} short signals remain.")
 
     # 4. Run Backtest
     tester = Backtester(config)
-    trades = tester.run(df, signals, atr)
+    trades = tester.run(df, long_signals, atr, short_signals=short_signals)
 
     # 5. Compute Metrics
     summary = MetricsCalculator.calculate(trades)
